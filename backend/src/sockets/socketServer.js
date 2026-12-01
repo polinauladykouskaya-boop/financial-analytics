@@ -30,7 +30,7 @@ const createSocketServer = (httpServer) => {
 
     initializeRealtime(io);
 
-    // Проверка JWT перед подключением клиента
+
     io.use(socketAuth);
 
     io.on('connection', (socket) => {
@@ -41,10 +41,10 @@ const createSocketServer = (httpServer) => {
             `[SOCKET] Пользователь ${user.email} подключился: ${socket.id}`
         );
 
-        // Подключаем пользователя к общему финансовому пространству
+        
         socket.join(FINANCIAL_ROOM);
 
-        // Обновляем список подключённых пользователей
+       
         const existingUser = onlineUsers.get(userId);
 
         if (existingUser) {
@@ -74,14 +74,14 @@ const createSocketServer = (httpServer) => {
 
         broadcastPresence();
 
-        // Уведомление о подключении
+    
         socket.emit('system:notification', {
             type: 'success',
             message: 'Вы подключились к общему финансовому пространству.',
             createdAt: new Date().toISOString()
         });
 
-        // Ограничение частоты запросов синхронизации
+        
         let eventCount = 0;
         let windowStartedAt = Date.now();
 
@@ -98,7 +98,7 @@ const createSocketServer = (httpServer) => {
             return eventCount <= MAX_EVENTS_PER_WINDOW;
         };
 
-        // Проверка связи с сервером
+    
         socket.on('client:ping', (callback) => {
             if (typeof callback !== 'function') {
                 return;
@@ -110,7 +110,7 @@ const createSocketServer = (httpServer) => {
             });
         });
 
-        // Запрос на синхронизацию финансовых данных
+        
         socket.on('financial:refresh', (data, callback) => {
             console.log(
                 `[SOCKET] Получен financial:refresh от ${user.email}`
@@ -137,7 +137,7 @@ const createSocketServer = (httpServer) => {
                 return;
             }
 
-            // Подтверждаем получение запроса клиенту
+        
             callback({
                 success: true,
                 message: 'Сервер получил запрос синхронизации.',
@@ -148,7 +148,7 @@ const createSocketServer = (httpServer) => {
                 '[SOCKET] Подтверждение синхронизации отправлено клиенту.'
             );
 
-            // Уведомляем остальных пользователей пространства
+            
             socket.to(FINANCIAL_ROOM).emit(
                 'system:notification',
                 {
@@ -159,7 +159,6 @@ const createSocketServer = (httpServer) => {
             );
         });
 
-        // Отключение пользователя
         socket.on('disconnect', (reason) => {
             console.log(
                 `[SOCKET] Пользователь ${user.email} отключился: ${reason}`
@@ -170,7 +169,7 @@ const createSocketServer = (httpServer) => {
             if (currentUser) {
                 currentUser.connections -= 1;
 
-                // Удаляем пользователя только если закрыты все его подключения
+            
                 if (currentUser.connections <= 0) {
                     onlineUsers.delete(userId);
                 }

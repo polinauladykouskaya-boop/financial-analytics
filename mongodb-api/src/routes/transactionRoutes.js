@@ -5,7 +5,7 @@ const router = express.Router();
 const transactionController =
     require('../controllers/transactionController');
 
-// Основные CRUD-маршруты
+
 
 router.get(
     '/',
@@ -32,7 +32,6 @@ router.delete(
     transactionController.deleteTransaction
 );
 
-// Маршруты для вложенных тегов
 
 router.post(
     '/:id/tags',
@@ -49,7 +48,6 @@ router.delete(
     transactionController.deleteTag
 );
 
-// Маршрут для вложенных заметок
 
 router.post(
     '/:id/notes',

@@ -23,7 +23,7 @@ const transporter = nodemailer.createTransport({
     }
 });
 
-// Проверка подключения к SMTP при запуске сервера.
+
 transporter.verify()
     .then(() => {
         console.log('[SMTP] Подключение к почтовому серверу успешно.');

@@ -25,8 +25,7 @@ export function useRealtime(onTransactionsChanged) {
       setStatus('connected');
       setSocketError('');
 
-      // Получаем актуальные данные после подключения
-      // или восстановления соединения.
+    
       onTransactionsChanged();
     };
 
@@ -91,7 +90,7 @@ export function useRealtime(onTransactionsChanged) {
     setNotification(null);
   }, []);
 
-  // Запрос проверки связи с подтверждением от сервера.
+  
   const requestRefresh = useCallback(() => {
     const socket = socketRef.current;
 
@@ -134,7 +133,6 @@ export function useRealtime(onTransactionsChanged) {
 
           setSocketError('');
 
-          // После подтверждения запрашиваем актуальные данные через REST.
           try {
             await onTransactionsChanged();
 

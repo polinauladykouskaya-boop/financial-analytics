@@ -6,7 +6,7 @@ const router = express.Router();
 const transactionController = require('../controllers/transactionController');
 const authenticate = require('../middleware/auth');
 
-// Все операции доступны только авторизованным пользователям.
+
 router.use(authenticate);
 
 router.get('/', transactionController.getAllTransactions);

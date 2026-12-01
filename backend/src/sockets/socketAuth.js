@@ -2,7 +2,7 @@ const jwt = require('jsonwebtoken');
 
 const socketAuth = (socket, next) => {
     try {
-        // Получаем JWT из handshake
+       
         const token = socket.handshake.auth?.token;
 
         if (!token) {
@@ -21,13 +21,13 @@ const socketAuth = (socket, next) => {
             return next(new Error('Ошибка конфигурации сервера'));
         }
 
-        // Проверяем подпись и срок действия токена
+        
         const decoded = jwt.verify(
             token,
             process.env.JWT_SECRET
         );
 
-        // Проверяем обязательные поля токена
+       
         if (!decoded.id || !decoded.email) {
             console.log(
                 '[SOCKET AUTH] Подключение отклонено: некорректный JWT.'
@@ -36,7 +36,7 @@ const socketAuth = (socket, next) => {
             return next(new Error('Некорректный токен'));
         }
 
-        // Сохраняем пользователя в объекте socket
+        
         socket.user = {
             id: decoded.id,
             email: decoded.email

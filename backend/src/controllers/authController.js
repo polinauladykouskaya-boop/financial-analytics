@@ -192,14 +192,20 @@ const forgotPassword = async (req, res, next) => {
 
         console.log('[PASSWORD RESET] Токен восстановления сохранён.');
 
-        const frontendUrl = process.env.FRONTEND_URL;
+        const passwordResetUrl = process.env.PASSWORD_RESET_URL;
 
-        if (!frontendUrl) {
-            throw new Error('FRONTEND_URL is not configured');
+        if (!passwordResetUrl) {
+            throw new Error('PASSWORD_RESET_URL is not configured');
         }
 
-        const resetUrl =
-            `${frontendUrl}/reset-password?token=${resetToken}`;
+        const resetUrlObject = new URL(
+            '/reset-password',
+            passwordResetUrl
+        );
+
+        resetUrlObject.searchParams.set('token', resetToken);
+
+        const resetUrl = resetUrlObject.toString();
 
         console.log('[PASSWORD RESET] Подготовлена ссылка восстановления.');
         console.log('[PASSWORD RESET] Запускается отправка письма.');

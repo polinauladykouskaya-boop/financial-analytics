@@ -1,3 +1,4 @@
+
 const { Server } = require('socket.io');
 const socketAuth = require('./socketAuth');
 
@@ -13,9 +14,17 @@ const MAX_EVENTS_PER_WINDOW = 30;
 const RATE_LIMIT_WINDOW_MS = 10000;
 
 const createSocketServer = (httpServer) => {
+    const allowedOrigins = (
+        process.env.FRONTEND_URL ||
+        'http://localhost:5173,http://localhost:5000'
+    )
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean);
+
     const io = new Server(httpServer, {
         cors: {
-            origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+            origin: allowedOrigins,
             methods: ['GET', 'POST'],
             credentials: true
         },
@@ -30,7 +39,6 @@ const createSocketServer = (httpServer) => {
 
     initializeRealtime(io);
 
-
     io.use(socketAuth);
 
     io.on('connection', (socket) => {
@@ -41,10 +49,8 @@ const createSocketServer = (httpServer) => {
             `[SOCKET] Пользователь ${user.email} подключился: ${socket.id}`
         );
 
-        
         socket.join(FINANCIAL_ROOM);
 
-       
         const existingUser = onlineUsers.get(userId);
 
         if (existingUser) {
@@ -74,14 +80,12 @@ const createSocketServer = (httpServer) => {
 
         broadcastPresence();
 
-    
         socket.emit('system:notification', {
             type: 'success',
             message: 'Вы подключились к общему финансовому пространству.',
             createdAt: new Date().toISOString()
         });
 
-        
         let eventCount = 0;
         let windowStartedAt = Date.now();
 
@@ -98,7 +102,6 @@ const createSocketServer = (httpServer) => {
             return eventCount <= MAX_EVENTS_PER_WINDOW;
         };
 
-    
         socket.on('client:ping', (callback) => {
             if (typeof callback !== 'function') {
                 return;
@@ -110,14 +113,15 @@ const createSocketServer = (httpServer) => {
             });
         });
 
-        
         socket.on('financial:refresh', (data, callback) => {
             console.log(
                 `[SOCKET] Получен financial:refresh от ${user.email}`
             );
 
             if (!checkRateLimit()) {
-                console.log('[SOCKET] Превышен лимит запросов синхронизации.');
+                console.log(
+                    '[SOCKET] Превышен лимит запросов синхронизации.'
+                );
 
                 if (typeof callback === 'function') {
                     callback({
@@ -137,7 +141,6 @@ const createSocketServer = (httpServer) => {
                 return;
             }
 
-        
             callback({
                 success: true,
                 message: 'Сервер получил запрос синхронизации.',
@@ -148,7 +151,6 @@ const createSocketServer = (httpServer) => {
                 '[SOCKET] Подтверждение синхронизации отправлено клиенту.'
             );
 
-            
             socket.to(FINANCIAL_ROOM).emit(
                 'system:notification',
                 {
@@ -169,7 +171,6 @@ const createSocketServer = (httpServer) => {
             if (currentUser) {
                 currentUser.connections -= 1;
 
-            
                 if (currentUser.connections <= 0) {
                     onlineUsers.delete(userId);
                 }

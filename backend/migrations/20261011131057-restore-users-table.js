@@ -2,34 +2,32 @@
 
 module.exports = {
     async up(queryInterface, Sequelize) {
-        await queryInterface.createTable('users', {
-            id: {
-                type: Sequelize.INTEGER,
-                autoIncrement: true,
-                primaryKey: true,
-                allowNull: false
-            },
-            email: {
-                type: Sequelize.STRING(255),
-                allowNull: false,
-                unique: true
-            },
-            passwordHash: {
-                type: Sequelize.STRING(255),
-                allowNull: false
-            },
-            createdAt: {
+        const columns = await queryInterface.describeTable('users');
+
+        if (!columns.resetPasswordToken) {
+            await queryInterface.addColumn('users', 'resetPasswordToken', {
+                type: Sequelize.STRING(64),
+                allowNull: true
+            });
+        }
+
+        if (!columns.resetPasswordExpires) {
+            await queryInterface.addColumn('users', 'resetPasswordExpires', {
                 type: Sequelize.DATE,
-                allowNull: false
-            },
-            updatedAt: {
-                type: Sequelize.DATE,
-                allowNull: false
-            }
-        });
+                allowNull: true
+            });
+        }
     },
 
     async down(queryInterface) {
-        await queryInterface.dropTable('users');
+        const columns = await queryInterface.describeTable('users');
+
+        if (columns.resetPasswordExpires) {
+            await queryInterface.removeColumn('users', 'resetPasswordExpires');
+        }
+
+        if (columns.resetPasswordToken) {
+            await queryInterface.removeColumn('users', 'resetPasswordToken');
+        }
     }
 };

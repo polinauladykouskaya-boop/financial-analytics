@@ -9,6 +9,8 @@ const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 const sequelize = require('./config/database');
 
+const Sentry = require('@sentry/node');
+
 const app = express();
 
 const allowedOrigins = (
@@ -25,14 +27,14 @@ app.use(cors({
             return callback(null, true);
         }
 
-        return callback(new Error('Origin не разрешён политикой CORS'));
+        return callback(new Error('Origin is not allowed by CORS policy'));
     },
     credentials: true
 }));
 
 app.use(express.json());
 
-// Проверка доступности backend и подключения к PostgreSQL
+// Health check
 app.get('/health', async (req, res) => {
     try {
         await sequelize.authenticate();
@@ -42,7 +44,7 @@ app.get('/health', async (req, res) => {
             database: 'connected'
         });
     } catch (error) {
-        console.error('[HEALTH] Ошибка подключения к базе данных:', error.message);
+        console.error('[HEALTH] Database connection error:', error.message);
 
         return res.status(503).json({
             status: 'error',
@@ -63,6 +65,12 @@ app.get('/', (req, res) => {
 app.use('/api/transactions', transactionRoutes);
 
 app.use(notFound);
+
+// GlitchTip must be registered before the custom error handler.
+if (process.env.GLITCHTIP_DSN) {
+    Sentry.setupExpressErrorHandler(app);
+}
+
 app.use(errorHandler);
 
 module.exports = app;

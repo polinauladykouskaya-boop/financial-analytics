@@ -1,4 +1,15 @@
+
 require('dotenv').config();
+
+const Sentry = require('@sentry/node');
+
+if (process.env.GLITCHTIP_DSN) {
+    Sentry.init({
+        dsn: process.env.GLITCHTIP_DSN,
+        environment: process.env.NODE_ENV || 'development',
+        tracesSampleRate: 0,
+    });
+}
 
 const http = require('http');
 const app = require('./src/app');
@@ -12,16 +23,22 @@ const httpServer = http.createServer(app);
 const io = createSocketServer(httpServer);
 
 httpServer.listen(PORT, '0.0.0.0', () => {
-    console.log(`HTTP server running on http://localhost:${PORT}`);
-    console.log(`Socket.IO server is ready.`);
+    console.log(`HTTP server running on port ${PORT}`);
+    console.log('Socket.IO server is ready.');
+
+    if (process.env.GLITCHTIP_DSN) {
+        console.log('GlitchTip monitoring is enabled.');
+    } else {
+        console.log('GlitchTip monitoring is disabled: DSN is not configured.');
+    }
 });
 
 const shutdown = (signal) => {
-    console.log(`[SERVER] Получен сигнал ${signal}. Завершение работы...`);
+    console.log(`[SERVER] Received ${signal}. Shutting down...`);
 
     io.close(() => {
         httpServer.close(() => {
-            console.log('[SERVER] Сервер остановлен.');
+            console.log('[SERVER] Server stopped.');
             process.exit(0);
         });
     });

@@ -252,7 +252,6 @@ function App() {
   // Загрузка всех операций из PostgreSQL через REST API.
   const loadTransactions = useCallback(async () => {
     try {
-      setIsLoading(true);
 
       const data = await getTransactions();
 
@@ -294,7 +293,17 @@ function App() {
 
   // Первоначальная загрузка операций.
   useEffect(() => {
-    loadTransactions();
+    let cancelled = false;
+
+    Promise.resolve().then(() => {
+      if (!cancelled) {
+        return loadTransactions();
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
   }, [loadTransactions]);
 
   // Сохранение выбранной темы.

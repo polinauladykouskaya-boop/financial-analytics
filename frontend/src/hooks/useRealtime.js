@@ -3,10 +3,18 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRealtimeSocket } from '../sockets/socket';
 
 export function useRealtime(onTransactionsChanged) {
-  const [status, setStatus] = useState('connecting');
+  const [status, setStatus] = useState(() =>
+    localStorage.getItem('token') ? 'connecting' : 'unauthorized'
+  );
+
   const [onlineUsers, setOnlineUsers] = useState([]);
   const [notification, setNotification] = useState(null);
-  const [socketError, setSocketError] = useState('');
+
+  const [socketError, setSocketError] = useState(() =>
+    localStorage.getItem('token')
+      ? ''
+      : 'Для подключения необходимо войти в систему.'
+  );
 
   const socketRef = useRef(null);
 
@@ -14,8 +22,6 @@ export function useRealtime(onTransactionsChanged) {
     const socket = createRealtimeSocket();
 
     if (!socket) {
-      setStatus('unauthorized');
-      setSocketError('Для подключения необходимо войти в систему.');
       return undefined;
     }
 

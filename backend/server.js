@@ -11,7 +11,7 @@ const httpServer = http.createServer(app);
 
 const io = createSocketServer(httpServer);
 
-httpServer.listen(PORT, () => {
+httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`HTTP server running on http://localhost:${PORT}`);
     console.log(`Socket.IO server is ready.`);
 });

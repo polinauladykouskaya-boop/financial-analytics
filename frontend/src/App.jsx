@@ -573,7 +573,40 @@ function App() {
           </button>
         </nav>
 
+        <section className="sidebar-insights" aria-label="Доходы и расходы">
+          <div className="sidebar-insights-title">ФИНАНСОВАЯ СВОДКА</div>
+          <div className="sidebar-insight-row">
+            <span className="sidebar-insight-label">Доходы</span>
+            <strong className="sidebar-insight-income">{formatMoney(income)}</strong>
+          </div>
+          <div className="sidebar-insight-row">
+            <span className="sidebar-insight-label">Расходы</span>
+            <strong className="sidebar-insight-expense">{formatMoney(expenses)}</strong>
+          </div>
+          <div className="sidebar-insights-note">Суммы по всем операциям</div>
+        </section>
+
         <div className="sidebar-bottom">
+          <section className="sidebar-summary" aria-label="Краткая финансовая сводка">
+            <div className="sidebar-summary-heading">
+              <span className="sidebar-summary-icon">
+                <Icon name="wallet" size={16} />
+              </span>
+              <span>Текущий баланс</span>
+            </div>
+
+            <strong className="sidebar-summary-value">
+              {formatMoney(balance)}
+            </strong>
+
+            <div className="sidebar-summary-meta">
+              <span>{transactions.length} операций</span>
+              <span className={balance >= 0 ? 'sidebar-balance-positive' : 'sidebar-balance-negative'}>
+                {balance >= 0 ? 'Положительный' : 'Отрицательный'}
+              </span>
+            </div>
+          </section>
+
           <div className="sidebar-secure">
             <span>Финансовый контроль</span>
           </div>
@@ -1278,9 +1311,9 @@ function App() {
                             ]}
                             contentStyle={{
                               backgroundColor:
-                                'var(--panel-bg, #172438)',
+                                'var(--surface)',
                               border:
-                                '1px solid var(--border-color, #29384d)',
+                                '1px solid var(--border)',
                               borderRadius: '12px',
                               fontSize: '13px',
                             }}

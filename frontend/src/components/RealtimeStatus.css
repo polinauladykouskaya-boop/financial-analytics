@@ -4,11 +4,12 @@
     flex-wrap: wrap;
     gap: 14px;
     padding: 10px 14px;
-    border: 1px solid var(--border-color, #29384d);
+    border: 1px solid var(--border);
     border-radius: 12px;
-    background: var(--panel-bg, #172438);
-    color: var(--text-color, inherit);
+    background: var(--surface);
+    color: var(--text);
     font-size: 13px;
+    box-shadow: var(--shadow);
 }
 
 .realtime-status,
@@ -16,6 +17,12 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    color: var(--text-secondary);
+}
+
+.realtime-status-label {
+    color: var(--text);
+    font-weight: 600;
 }
 
 .realtime-indicator {
@@ -46,6 +53,22 @@
 
 .realtime-error-message {
     flex-basis: 100%;
-    color: #ef4444;
+    color: #dc3545;
     line-height: 1.4;
+}
+
+:root[data-theme='dark'] .realtime-error-message {
+    color: #ff899d;
+}
+
+.realtime-refresh-message {
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+@media (max-width: 720px) {
+    .realtime-panel {
+        align-items: flex-start;
+        gap: 10px 14px;
+    }
 }

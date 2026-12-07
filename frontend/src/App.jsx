@@ -612,7 +612,7 @@ function App() {
           </div>
 
           <div className="sidebar-secure">
-            <span>Лабораторная работа №7</span>
+            <span>Управляйте финансами разумно</span>
           </div>
         </div>
       </aside>
@@ -1454,7 +1454,7 @@ function App() {
               <span>FinSight · Финансовая аналитика</span>
             </div>
 
-            <span>Лабораторная работа №7</span>
+            <span>Управляйте финансами разумно</span>
           </footer>
         </div>
       </main>

@@ -64,6 +64,11 @@ app.get('/', (req, res) => {
 
 app.use('/api/transactions', transactionRoutes);
 
+// Temporary GlitchTip test route
+app.get('/glitchtip-test', (req, res, next) => {
+    next(new Error('FinSight backend GlitchTip test'));
+});
+
 app.use(notFound);
 
 // GlitchTip must be registered before the custom error handler.

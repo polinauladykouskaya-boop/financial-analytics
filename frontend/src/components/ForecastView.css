@@ -1,0 +1,137 @@
+.analytics-page {
+  display: grid;
+  gap: 20px;
+  width: 100%;
+  color: var(--text);
+}
+
+.analytics-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.analytics-heading h1 {
+  margin: 7px 0;
+  color: var(--text);
+  font-size: clamp(24px, 3vw, 32px);
+}
+
+.analytics-heading p,
+.analytics-muted {
+  color: var(--text-secondary);
+}
+
+.analytics-eyebrow {
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+}
+
+.analytics-info {
+  padding: 15px 18px;
+  color: var(--text-secondary);
+  background: var(--surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.analytics-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.analytics-card {
+  min-width: 0;
+  padding: 20px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+}
+
+.analytics-card > span {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.analytics-card > strong {
+  display: block;
+  font-size: clamp(19px, 2.4vw, 27px);
+  overflow-wrap: anywhere;
+}
+
+.analytics-positive {
+  color: var(--green);
+}
+
+.analytics-negative {
+  color: var(--red);
+}
+
+.analytics-detail h2 {
+  margin: 0 0 10px;
+  font-size: 17px;
+}
+
+.analytics-button {
+  min-height: 42px;
+  padding: 0 17px;
+  color: #fff;
+  background: var(--primary);
+  border: 0;
+  border-radius: 9px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.analytics-button:hover {
+  background: var(--primary-hover);
+}
+
+.analytics-error {
+  color: var(--red);
+}
+
+.analytics-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.analytics-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+
+.analytics-table th,
+.analytics-table td {
+  padding: 13px 11px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.analytics-table th {
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+.analytics-table td {
+  color: var(--text);
+}
+
+@media (max-width: 850px) {
+  .analytics-cards {
+    grid-template-columns: 1fr;
+  }
+}

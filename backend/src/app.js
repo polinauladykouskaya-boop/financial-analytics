@@ -5,6 +5,8 @@ const express = require('express');
 const transactionRoutes = require('./routes/transactionRoutes');
 const authRoutes = require('./routes/auth');
 
+const financialAnalyticsRoutes = require('./routes/financialAnalyticsRoutes');
+
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 const sequelize = require('./config/database');
@@ -63,6 +65,8 @@ app.get('/', (req, res) => {
 });
 
 app.use('/api/transactions', transactionRoutes);
+
+app.use('/api/financial-analytics', financialAnalyticsRoutes);
 
 app.use(notFound);
 

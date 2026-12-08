@@ -2428,3 +2428,84 @@ select,
     transform: rotate(360deg);
   }
 }
+
+/* Новые экраны: прогноз и отчёты */
+
+.page-content > .analytics-page {
+  width: 100%;
+  max-width: 100%;
+  padding: 4px 0 30px;
+}
+
+.page-content > .analytics-page .analytics-card {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.page-content > .analytics-page .analytics-table th {
+  color: var(--text-secondary);
+}
+
+.page-content > .analytics-page .analytics-table td {
+  color: var(--text);
+}
+
+/* Четыре кнопки рабочей области в левой панели */
+
+.navigation {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.navigation .nav-item {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Форма периода отчёта */
+
+.report-filter input {
+  color: var(--text);
+  background: var(--surface-soft);
+  border-color: var(--border-strong);
+}
+
+/* Светлая тема */
+
+:root:not([data-theme='dark']) .analytics-card {
+  background: #fff;
+  color: #182c4d;
+}
+
+:root:not([data-theme='dark']) .analytics-table td {
+  color: #182c4d;
+}
+
+/* Тёмная тема */
+
+:root[data-theme='dark'] .analytics-card {
+  background: var(--surface);
+  color: var(--text);
+}
+
+:root[data-theme='dark'] .analytics-table td {
+  color: var(--text);
+}
+
+:root[data-theme='dark'] .report-filter input {
+  color: var(--text);
+  background: var(--surface-soft);
+  border-color: var(--border-strong);
+}
+
+@media (max-width: 900px) {
+  .analytics-heading {
+    align-items: flex-start;
+  }
+
+  .report-document {
+    padding: 16px;
+  }
+}

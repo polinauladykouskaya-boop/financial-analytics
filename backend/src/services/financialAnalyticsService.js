@@ -1,3 +1,4 @@
+
 const { Op } = require('sequelize');
 
 const Transaction = require('../models/transaction');
@@ -25,29 +26,32 @@ function monthRange(year, month) {
 function sumByType(transactions, type) {
     return roundMoney(
         transactions
-            .filter((item) => item.type === type)
+            .filter((item) => String(item.type).toUpperCase() === type)
             .reduce((sum, item) => sum + Number(item.amount), 0)
     );
 }
 
-async function getForecast(userId) {
+// Все транзакции, прогнозы и отчёты общие для авторизованных пользователей.
+async function getForecast() {
     const now = new Date();
+
     const currentMonthStart = new Date(
         Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)
     );
 
     const months = [];
 
+    // Берём три последних завершённых месяца.
     for (let offset = 3; offset >= 1; offset -= 1) {
-        const date = new Date(Date.UTC(
+        const monthDate = new Date(Date.UTC(
             currentMonthStart.getUTCFullYear(),
             currentMonthStart.getUTCMonth() - offset,
             1
         ));
 
         const range = monthRange(
-            date.getUTCFullYear(),
-            date.getUTCMonth()
+            monthDate.getUTCFullYear(),
+            monthDate.getUTCMonth()
         );
 
         const transactions = await Transaction.findAll({
@@ -75,7 +79,7 @@ async function getForecast(userId) {
         months.reduce((sum, month) => sum + month.expense, 0) / 3
     );
 
-    const target = monthRange(
+    const currentRange = monthRange(
         currentMonthStart.getUTCFullYear(),
         currentMonthStart.getUTCMonth()
     );
@@ -91,8 +95,22 @@ async function getForecast(userId) {
         nextMonth.getUTCMonth()
     );
 
+    // Не сохраняем пустой прогноз, если нет ни доходов, ни расходов.
+    if (averageIncome === 0 && averageExpense === 0) {
+        return {
+            empty: true,
+            message: 'Недостаточно данных для построения прогноза.',
+            periodStart: targetRange.start,
+            periodEnd: targetRange.end,
+            sourceMonths: months,
+            averageIncome: 0,
+            averageExpense: 0,
+            predictedBalance: 0
+        };
+    }
+
     const forecast = await FinancialForecast.create({
-        userId,
+        // userId не передаётся: прогноз общий.
         periodStart: targetRange.start,
         periodEnd: targetRange.end,
         sourceMonths: months,
@@ -106,11 +124,11 @@ async function getForecast(userId) {
         ...forecast.toJSON(),
         sourcePeriodStart: months[0].start,
         sourcePeriodEnd: months[2].end,
-        currentMonthStart: target.start
+        currentMonthStart: currentRange.start
     };
 }
 
-async function createReport(userId, startDate, endDate) {
+async function createReport(startDate, endDate) {
     const transactions = await Transaction.findAll({
         where: {
             date: {
@@ -129,7 +147,7 @@ async function createReport(userId, startDate, endDate) {
     const categoriesMap = new Map();
 
     transactions
-        .filter((item) => item.type === 'EXPENSE')
+        .filter((item) => String(item.type).toUpperCase() === 'EXPENSE')
         .forEach((item) => {
             const category = item.category || 'Другое';
             const current = categoriesMap.get(category) || 0;
@@ -160,13 +178,8 @@ async function createReport(userId, startDate, endDate) {
         paymentMethod: item.paymentMethod || ''
     }));
 
-    const reportData = {
-        categories,
-        transactions: rows
-    };
-
     const report = await FinancialReport.create({
-        userId,
+        // userId не передаётся: отчёт общий.
         title: `Финансовый отчёт ${startDate} — ${endDate}`,
         periodStart: startDate,
         periodEnd: endDate,
@@ -174,7 +187,10 @@ async function createReport(userId, startDate, endDate) {
         totalExpense: expense,
         balance: roundMoney(income - expense),
         transactionCount: rows.length,
-        reportData
+        reportData: {
+            categories,
+            transactions: rows
+        }
     });
 
     return {
@@ -184,17 +200,21 @@ async function createReport(userId, startDate, endDate) {
     };
 }
 
-async function getForecastHistory(userId) {
+async function getForecastHistory() {
     return FinancialForecast.findAll({
-        where: { userId },
+        where: {
+            [Op.or]: [
+                { averageIncome: { [Op.ne]: 0 } },
+                { averageExpense: { [Op.ne]: 0 } }
+            ]
+        },
         order: [['createdAt', 'DESC']],
         limit: 20
     });
 }
 
-async function getReportHistory(userId) {
+async function getReportHistory() {
     return FinancialReport.findAll({
-        where: { userId },
         order: [['createdAt', 'DESC']],
         limit: 20
     });

@@ -1,14 +1,23 @@
+
 const analyticsService = require('../services/financialAnalyticsService');
 
 function validDate(value) {
-    return /^\d{4}-\d{2}-\d{2}$/.test(value)
-        && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
+    if (
+        typeof value !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(value)
+    ) {
+        return false;
+    }
+
+    const parsed = new Date(`${value}T00:00:00.000Z`);
+
+    return !Number.isNaN(parsed.getTime()) &&
+        parsed.toISOString().slice(0, 10) === value;
 }
 
 const getForecast = async (req, res, next) => {
     try {
-        const forecast = await analyticsService.getForecast(req.user.id);
-
+        const forecast = await analyticsService.getForecast();
         return res.status(200).json(forecast);
     } catch (error) {
         next(error);
@@ -17,8 +26,7 @@ const getForecast = async (req, res, next) => {
 
 const getForecastHistory = async (req, res, next) => {
     try {
-        const forecasts = await analyticsService.getForecastHistory(req.user.id);
-
+        const forecasts = await analyticsService.getForecastHistory();
         return res.status(200).json(forecasts);
     } catch (error) {
         next(error);
@@ -42,7 +50,6 @@ const createReport = async (req, res, next) => {
         }
 
         const report = await analyticsService.createReport(
-            req.user.id,
             startDate,
             endDate
         );
@@ -55,8 +62,7 @@ const createReport = async (req, res, next) => {
 
 const getReportHistory = async (req, res, next) => {
     try {
-        const reports = await analyticsService.getReportHistory(req.user.id);
-
+        const reports = await analyticsService.getReportHistory();
         return res.status(200).json(reports);
     } catch (error) {
         next(error);

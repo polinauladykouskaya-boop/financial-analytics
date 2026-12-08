@@ -7,14 +7,16 @@ const money = (value) =>
   new Intl.NumberFormat('ru-RU', {
     style: 'currency',
     currency: 'BYN',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   }).format(Number(value) || 0);
 
 const date = (value) =>
   value
-    ? new Date(`${value}T12:00:00`).toLocaleDateString('ru-RU', {
-        month: 'long',
-        year: 'numeric',
-      })
+    ? new Date(`${String(value).slice(0, 10)}T12:00:00`).toLocaleDateString(
+        'ru-RU',
+        { month: 'long', year: 'numeric' },
+      )
     : '';
 
 export default function ForecastView() {
@@ -22,51 +24,57 @@ export default function ForecastView() {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-
-  async function loadForecast(isActive = () => true) {
-    setLoading(true);
-    setError('');
-
-    try {
-      const [forecastData, historyData] = await Promise.all([
-        getForecast(),
-        getForecastHistory(),
-      ]);
-
-      if (!isActive()) return;
-
-      setForecast(forecastData);
-      setHistory(Array.isArray(historyData) ? historyData : []);
-    } catch (err) {
-      if (!isActive()) return;
-
-      setError(
-        err.response?.data?.error ||
-          'Не удалось загрузить прогноз. Проверьте подключение к серверу.',
-      );
-    } finally {
-      if (isActive()) {
-        setLoading(false);
-      }
-    }
-  }
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
 
-    Promise.resolve().then(() => {
-      if (!cancelled) {
-        loadForecast(() => !cancelled);
+    const loadForecast = async () => {
+      try {
+        const [forecastData, historyData] = await Promise.all([
+          getForecast(),
+          getForecastHistory(),
+        ]);
+
+        if (cancelled) return;
+
+        setForecast(forecastData || null);
+        setHistory(
+          Array.isArray(historyData)
+            ? historyData.filter(
+                (item) =>
+                  Number(item.averageIncome) !== 0 ||
+                  Number(item.averageExpense) !== 0,
+              )
+            : [],
+        );
+        setError('');
+      } catch (err) {
+        if (cancelled) return;
+
+        setError(
+          err.response?.data?.error ||
+            err.response?.data?.message ||
+            'Не удалось загрузить прогноз. Проверьте подключение к серверу.',
+        );
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
-    });
+    };
+
+    loadForecast();
 
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [refreshKey]);
 
   const handleRefresh = () => {
-    loadForecast();
+    setLoading(true);
+    setError('');
+    setRefreshKey((current) => current + 1);
   };
 
   if (loading) {
@@ -81,7 +89,6 @@ export default function ForecastView() {
     return (
       <section className="analytics-panel">
         <p className="analytics-error">{error}</p>
-
         <button
           className="analytics-button"
           onClick={handleRefresh}
@@ -93,12 +100,9 @@ export default function ForecastView() {
     );
   }
 
-  if (!forecast) {
-    return null;
-  }
-
-  const balance = Number(forecast.predictedBalance) || 0;
-  const sourceMonths = Array.isArray(forecast.sourceMonths)
+  const hasForecast = forecast && !forecast.empty;
+  const balance = Number(forecast?.predictedBalance) || 0;
+  const sourceMonths = Array.isArray(forecast?.sourceMonths)
     ? forecast.sourceMonths
     : [];
 
@@ -109,12 +113,11 @@ export default function ForecastView() {
           <span className="analytics-eyebrow">
             ФИНАНСОВОЕ ПЛАНИРОВАНИЕ
           </span>
-
           <h1>Прогноз</h1>
-
           <p>
-            Ожидаемые доходы и расходы на{' '}
-            {date(forecast.periodStart)}.
+            {hasForecast
+              ? `Ожидаемые доходы и расходы на ${date(forecast.periodStart)}.`
+              : 'Прогноз на основе трёх последних завершённых месяцев.'}
           </p>
         </div>
 
@@ -127,87 +130,90 @@ export default function ForecastView() {
         </button>
       </div>
 
-      <div className="analytics-info">
-        Прогноз рассчитан как среднее арифметическое за три последних
-        завершённых месяца:{' '}
-        {date(sourceMonths[0]?.start)} —{' '}
-        {date(sourceMonths[2]?.end)}.
-      </div>
-
-      <div className="analytics-cards">
-        <article className="analytics-card">
-          <span>Ожидаемые доходы</span>
-
-          <strong className="analytics-positive">
-            {money(forecast.averageIncome)}
-          </strong>
+      {!hasForecast ? (
+        <article className="analytics-card analytics-detail">
+          <h2>Пока недостаточно данных</h2>
+          <p className="analytics-muted">
+            {forecast?.message ||
+              'За три последних завершённых месяца не найдено доходов или расходов. Добавьте операции за эти месяцы — тогда прогноз появится здесь.'}
+          </p>
         </article>
+      ) : (
+        <>
+          <div className="analytics-info">
+            Прогноз рассчитан как среднее арифметическое за три последних
+            завершённых месяца:{' '}
+            {date(sourceMonths[0]?.start)} — {date(sourceMonths[2]?.end)}.
+          </div>
 
-        <article className="analytics-card">
-          <span>Ожидаемые расходы</span>
+          <div className="analytics-cards">
+            <article className="analytics-card">
+              <span>Ожидаемые доходы</span>
+              <strong className="analytics-positive">
+                {money(forecast.averageIncome)}
+              </strong>
+            </article>
 
-          <strong className="analytics-negative">
-            {money(forecast.averageExpense)}
-          </strong>
-        </article>
+            <article className="analytics-card">
+              <span>Ожидаемые расходы</span>
+              <strong className="analytics-negative">
+                {money(forecast.averageExpense)}
+              </strong>
+            </article>
 
-        <article className="analytics-card">
-          <span>Прогнозируемый баланс</span>
+            <article className="analytics-card">
+              <span>Прогнозируемый баланс</span>
+              <strong
+                className={
+                  balance >= 0
+                    ? 'analytics-positive'
+                    : 'analytics-negative'
+                }
+              >
+                {money(balance)}
+              </strong>
+            </article>
+          </div>
 
-          <strong
-            className={
-              balance >= 0
-                ? 'analytics-positive'
-                : 'analytics-negative'
-            }
-          >
-            {money(balance)}
-          </strong>
-        </article>
-      </div>
+          <article className="analytics-card analytics-detail">
+            <h2>Исходные данные</h2>
+            <p className="analytics-muted">
+              Для расчёта использованы следующие месячные показатели:
+            </p>
 
-      <article className="analytics-card analytics-detail">
-        <h2>Исходные данные</h2>
-
-        <p className="analytics-muted">
-          Для расчёта использованы следующие месячные показатели:
-        </p>
-
-        <div className="analytics-table-wrap">
-          <table className="analytics-table">
-            <thead>
-              <tr>
-                <th>Месяц</th>
-                <th>Доходы</th>
-                <th>Расходы</th>
-                <th>Разница</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {sourceMonths.map((month) => (
-                <tr key={month.start}>
-                  <td>{date(month.start)}</td>
-
-                  <td className="analytics-positive">
-                    {money(month.income)}
-                  </td>
-
-                  <td className="analytics-negative">
-                    {money(month.expense)}
-                  </td>
-
-                  <td>
-                    {money(
-                      Number(month.income) - Number(month.expense),
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </article>
+            <div className="analytics-table-wrap">
+              <table className="analytics-table">
+                <thead>
+                  <tr>
+                    <th>Месяц</th>
+                    <th>Доходы</th>
+                    <th>Расходы</th>
+                    <th>Разница</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sourceMonths.map((month) => (
+                    <tr key={month.start}>
+                      <td>{date(month.start)}</td>
+                      <td className="analytics-positive">
+                        {money(month.income)}
+                      </td>
+                      <td className="analytics-negative">
+                        {money(month.expense)}
+                      </td>
+                      <td>
+                        {money(
+                          Number(month.income) - Number(month.expense),
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </>
+      )}
 
       <article className="analytics-card analytics-detail">
         <h2>История прогнозов</h2>
@@ -228,22 +234,17 @@ export default function ForecastView() {
                   <th>Баланс</th>
                 </tr>
               </thead>
-
               <tbody>
                 {history.map((item) => (
                   <tr key={item.id}>
                     <td>
-                      {new Date(item.createdAt).toLocaleDateString(
-                        'ru-RU',
-                      )}
+                      {item.createdAt
+                        ? new Date(item.createdAt).toLocaleDateString('ru-RU')
+                        : '—'}
                     </td>
-
                     <td>{date(item.periodStart)}</td>
-
                     <td>{money(item.averageIncome)}</td>
-
                     <td>{money(item.averageExpense)}</td>
-
                     <td>{money(item.predictedBalance)}</td>
                   </tr>
                 ))}

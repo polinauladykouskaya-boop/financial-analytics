@@ -22,13 +22,21 @@ import RealtimeStatus from './components/RealtimeStatus';
 import ForecastView from './components/ForecastView';
 import ReportView from './components/ReportView';
 
+function getTodayLocalDate() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const day = String(now.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 const EMPTY_FORM = {
   type: 'EXPENSE',
   amount: '',
   category: 'Продукты',
   description: '',
   paymentMethod: 'CARD',
-  date: new Date().toISOString().slice(0, 10),
+  date: getTodayLocalDate(),
 };
 
 const CATEGORIES = [
@@ -415,6 +423,12 @@ function App() {
   // Создание или редактирование операции.
   async function handleSubmit(event) {
     event.preventDefault();
+
+    if (!form.date || form.date > getTodayLocalDate()) {
+      setNotice('Нельзя добавлять операции за будущие даты.');
+      setNoticeType('error');
+      return;
+    }
 
     const amount = Number(form.amount);
 
@@ -1114,6 +1128,7 @@ function App() {
 
                           <input
                             type="date"
+                            max={getTodayLocalDate()}
                             value={form.date}
                             onChange={(event) =>
                               setForm({
